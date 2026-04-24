@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduPath — AI Learning Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@400;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<style>
+  :root {
+    --md-primary: #1A73E8;
+    --md-primary-dark: #1557B0;
+    --md-secondary: #34A853;
+    --md-tertiary: #FBBC04;
+    --md-error: #EA4335;
+    --md-surface: #FFFFFF;
+    --md-surface-variant: #F8F9FA;
+    --md-surface-container: #F1F3F4;
+    --md-on-surface: #202124;
+    --md-on-surface-variant: #5F6368;
+    --md-outline: #DADCE0;
+    --md-shadow: rgba(60,64,67,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Google Sans', sans-serif; background: var(--md-surface-variant); color: var(--md-on-surface); min-height: 100vh; display: flex; flex-direction: column; }
+  .app-bar { background: var(--md-surface); border-bottom: 1px solid var(--md-outline); padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px var(--md-shadow); }
+  .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #1A73E8 0%, #34A853 50%, #FBBC04 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+  .app-bar-title { font-family: 'Google Sans Display', sans-serif; font-size: 22px; font-weight: 700; }
+  .app-bar-title span { color: var(--md-primary); }
+  .app-bar-subtitle { font-size: 12px; color: var(--md-on-surface-variant); }
+  .app-bar-chip { margin-left: auto; display: flex; align-items: center; gap: 6px; background: #E8F0FE; color: var(--md-primary); border-radius: 100px; padding: 6px 12px; font-size: 12px; font-weight: 500; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--md-secondary); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+  .main { flex: 1; display: grid; grid-template-columns: 380px 1fr; max-width: 1400px; width: 100%; margin: 0 auto; padding: 24px; gap: 20px; }
+  .input-panel { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: var(--md-surface); border-radius: 16px; box-shadow: 0 1px 3px var(--md-shadow), 0 4px 8px rgba(60,64,67,0.08); overflow: hidden; }
+  .card-header { padding: 20px 20px 0; display: flex; align-items: center; gap: 10px; }
+  .card-header-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .icon-blue { background: #E8F0FE; color: var(--md-primary); }
+  .card-header-text h3 { font-size: 15px; font-weight: 700; }
+  .card-header-text p { font-size: 12px; color: var(--md-on-surface-variant); }
+  .card-body { padding: 16px 20px 20px; }
+  .field-label { font-size: 12px; font-weight: 500; color: var(--md-on-surface-variant); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .text-field { position: relative; margin-bottom: 16px; }
+  .text-field textarea, .text-field input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--md-outline); border-radius: 12px; font-family: 'Google Sans', sans-serif; font-size: 14px; color: var(--md-on-surface); background: var(--md-surface); outline: none; transition: border-color .2s, box-shadow .2s; resize: none; }
+  .text-field textarea:focus, .text-field input:focus { border-color: var(--md-primary); box-shadow: 0 0 0 3px rgba(26,115,232,0.12); }
+  .text-field textarea { min-height: 90px; line-height: 1.5; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { padding: 6px 14px; border-radius: 100px; border: 1.5px solid var(--md-outline); font-size: 13px; font-weight: 500; color: var(--md-on-surface-variant); cursor: pointer; transition: all .18s; user-select: none; background: var(--md-surface); }
+  .chip:hover { border-color: var(--md-primary); color: var(--md-primary); background: #E8F0FE; }
+  .chip.selected { background: var(--md-primary); border-color: var(--md-primary); color: white; }
+  .slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .slider-wrap { flex: 1; }
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; border-radius: 4px; outline: none; background: linear-gradient(to right, var(--md-primary) 0%, var(--md-primary) var(--val,25%), var(--md-outline) var(--val,25%), var(--md-outline) 100%); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--md-primary); cursor: pointer; box-shadow: 0 2px 4px var(--md-shadow); transition: transform .15s; }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  .slider-value { min-width: 64px; text-align: center; padding: 6px 10px; background: #E8F0FE; border-radius: 8px; color: var(--md-primary); font-size: 13px; font-weight: 700; }
+  .btn-generate { width: 100%; padding: 16px; background: var(--md-primary); color: white; border: none; border-radius: 28px; font-family: 'Google Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all .2s; box-shadow: 0 2px 6px rgba(26,115,232,0.4); }
+  .btn-generate:hover { background: var(--md-primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,115,232,0.5); }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate:disabled { background: var(--md-outline); color: var(--md-on-surface-variant); box-shadow: none; cursor: not-allowed; transform: none; }
+  .agent-flow { padding: 16px 20px; background: var(--md-surface-container); border-top: 1px solid var(--md-outline); }
+  .agent-flow-title { font-size: 11px; font-weight: 600; color: var(--md-on-surface-variant); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 12px; }
+  .flow-steps { display: flex; align-items: center; gap: 4px; }
+  .flow-step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+  .flow-step-bubble { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all .3s; border: 2px solid transparent; }
+  .flow-step-bubble.idle { background: #F1F3F4; color: #9AA0A6; }
+  .flow-step-bubble.active { background: #E8F0FE; border-color: var(--md-primary); color: var(--md-primary); animation: stepPulse .8s ease-in-out infinite alternate; }
+  .flow-step-bubble.done { background: #E6F4EA; color: var(--md-secondary); border-color: var(--md-secondary); }
+  @keyframes stepPulse { from{box-shadow:0 0 0 0 rgba(26,115,232,.3)} to{box-shadow:0 0 0 6px rgba(26,115,232,0)} }
+  .flow-step-label { font-size: 10px; color: var(--md-on-surface-variant); font-weight: 500; text-align: center; max-width: 50px; }
+  .flow-arrow { color: var(--md-outline); font-size: 18px; flex-shrink: 0; }
+  .output-panel { display: flex; flex-direction: column; gap: 16px; }
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 40px; background: var(--md-surface); border-radius: 16px; box-shadow: 0 1px 3px var(--md-shadow); }
+  .empty-icon { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg,#E8F0FE,#E6F4EA); display: flex; align-items: center; justify-content: center; font-size: 38px; margin-bottom: 20px; color: var(--md-primary); }
+  .empty-state h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; color: var(--md-on-surface-variant); line-height: 1.6; max-width: 340px; }
+  .example-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+  .example-chip { padding: 8px 16px; border-radius: 100px; background: #E8F0FE; color: var(--md-primary); font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid #C5D8FB; transition: all .18s; }
+  .example-chip:hover { background: var(--md-primary); color: white; border-color: var(--md-primary); }
+  .loading-state { display: none; flex-direction: column; gap: 16px; }
+  .loading-state.visible { display: flex; }
+  .thinking-card { background: var(--md-surface); border-radius: 16px; padding: 28px; box-shadow: 0 1px 3px var(--md-shadow); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+  .thinking-animation { display: flex; gap: 6px; align-items: center; }
+  .thinking-dot { width: 10px; height: 10px; border-radius: 50%; animation: bounce 1.2s infinite; }
+  .thinking-dot:nth-child(1){background:var(--md-primary);animation-delay:0s}
+  .thinking-dot:nth-child(2){background:var(--md-secondary);animation-delay:.2s}
+  .thinking-dot:nth-child(3){background:var(--md-tertiary);animation-delay:.4s}
+  .thinking-dot:nth-child(4){background:var(--md-error);animation-delay:.6s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+  .thinking-label { font-size: 15px; font-weight: 500; color: var(--md-on-surface-variant); }
+  .thinking-step { font-size: 13px; color: var(--md-primary); font-weight: 500; }
+  .result-area { display: none; flex-direction: column; gap: 16px; animation: fadeInUp .4s ease; }
+  .result-area.visible { display: flex; }
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .result-header-card { background: linear-gradient(135deg,#1A73E8,#0D47A1); border-radius: 16px; padding: 24px 28px; color: white; display: flex; align-items: center; gap: 16px; box-shadow: 0 4px 16px rgba(26,115,232,.35); }
+  .result-header-icon { width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .result-header-text h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .result-header-text p { font-size: 13px; opacity: .85; }
+  .result-header-badges { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
+  .result-badge { padding: 6px 12px; background: rgba(255,255,255,.2); border-radius: 100px; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,.3); }
+  .tabs { background: var(--md-surface); border-radius: 16px; box-shadow: 0 1px 3px var(--md-shadow); overflow: hidden; }
+  .tab-bar { display: flex; border-bottom: 1px solid var(--md-outline); background: var(--md-surface-container); }
+  .tab-btn { flex: 1; padding: 14px 16px; border: none; background: none; font-family: 'Google Sans',sans-serif; font-size: 13px; font-weight: 600; color: var(--md-on-surface-variant); cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; }
+  .tab-btn::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--md-primary); transform: scaleX(0); transition: transform .2s; }
+  .tab-btn.active { color: var(--md-primary); }
+  .tab-btn.active::after { transform: scaleX(1); }
+  .tab-btn:hover { background: rgba(26,115,232,.05); color: var(--md-primary); }
+  .tab-content { display: none; padding: 24px; }
+  .tab-content.active { display: block; animation: fadeInUp .25s ease; }
+  .md-content { line-height: 1.7; color: var(--md-on-surface); font-size: 14px; }
+  .md-content h1 { font-size: 20px; font-weight: 700; border-bottom: 2px solid #E8F0FE; padding-bottom: 8px; margin: 20px 0 10px; }
+  .md-content h2 { font-size: 17px; font-weight: 700; color: var(--md-primary); margin: 18px 0 8px; }
+  .md-content h3 { font-size: 15px; font-weight: 600; margin: 14px 0 6px; color: var(--md-secondary); }
+  .md-content h4 { font-size: 13px; font-weight: 700; margin: 12px 0 4px; color: #F9AB00; }
+  .md-content p { margin-bottom: 10px; }
+  .md-content ul, .md-content ol { padding-left: 20px; margin-bottom: 10px; }
+  .md-content li { margin-bottom: 4px; }
+  .md-content strong { font-weight: 700; }
+  .md-content em { color: var(--md-primary); }
+  .md-content code { font-family: 'Roboto Mono',monospace; font-size: 12px; background: var(--md-surface-container); padding: 2px 6px; border-radius: 4px; color: var(--md-error); }
+  .md-content hr { border: none; border-top: 1px solid var(--md-outline); margin: 16px 0; }
+  .md-content blockquote { border-left: 3px solid var(--md-primary); padding: 8px 16px; background: #E8F0FE; border-radius: 0 8px 8px 0; margin: 10px 0; font-style: italic; color: var(--md-primary-dark); }
+  .action-bar { display: flex; justify-content: flex-end; gap: 8px; padding: 0 24px 16px; }
+  .btn-secondary { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 100px; border: 1.5px solid var(--md-outline); background: var(--md-surface); font-family: 'Google Sans',sans-serif; font-size: 13px; font-weight: 500; color: var(--md-on-surface-variant); cursor: pointer; transition: all .18s; }
+  .btn-secondary:hover { background: var(--md-surface-container); border-color: var(--md-primary); color: var(--md-primary); }
+  .error-banner { display: none; background: #FCE8E6; border: 1.5px solid #F28B82; border-radius: 12px; padding: 14px 16px; font-size: 13px; color: #B31412; align-items: center; gap: 10px; }
+  .error-banner.visible { display: flex; }
+  @media(max-width:900px){ .main{grid-template-columns:1fr;padding:16px;} .output-panel{order:-1;} .result-header-badges{display:none;} }
+</style>
+</head>
+<body>
+<header class="app-bar">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo-icon"><span class="material-icons-round" style="font-size:20px">school</span></div>
+    <div>
+      <div class="app-bar-title">Edu<span>Path</span></div>
+      <div class="app-bar-subtitle">AI Learning Planner</div>
+    </div>
+  </div>
+  <div class="app-bar-chip">
+    <div class="status-dot"></div>
+    Powered by Gemini 2.5 Flash · Google ADK
+  </div>
+</header>
+<main class="main">
+  <aside class="input-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon icon-blue"><span class="material-icons-round">flag</span></div>
+        <div class="card-header-text"><h3>Learning Goal</h3><p>What do you want to master?</p></div>
+      </div>
+      <div class="card-body">
+        <div class="text-field"><textarea id="goalInput" placeholder="e.g. Learn machine learning from scratch, Build REST APIs with Python, Master DSA…" rows="3"></textarea></div>
+        <div class="field-label">Experience Level</div>
+        <div class="chip-group" id="levelChips">
+          <div class="chip selected" data-value="beginner">🌱 Beginner</div>
+          <div class="chip" data-value="intermediate">🚀 Intermediate</div>
+          <div class="chip" data-value="advanced">⚡ Advanced</div>
+        </div>
+        <div class="field-label">Duration</div>
+        <div class="slider-row">
+          <div class="slider-wrap"><input type="range" id="durationSlider" min="1" max="12" value="3" step="1"/></div>
+          <div class="slider-value" id="durationLabel">3 Weeks</div>
+        </div>
+        <div class="field-label">Daily Study Time</div>
+        <div class="chip-group" id="timeChips">
+          <div class="chip" data-value="1 hour">1 hr</div>
+          <div class="chip selected" data-value="2 hours">2 hrs</div>
+          <div class="chip" data-value="3 hours">3 hrs</div>
+          <div class="chip" data-value="4+ hours">4+ hrs</div>
+        </div>
+      </div>
+      <div class="agent-flow">
+        <div class="agent-flow-title">Multi-Agent Pipeline</div>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-step-bubble idle" id="step-root">🧠</div><div class="flow-step-label">Root Agent</div></div>
+          <span class="material-icons-round flow-arrow">chevron_right</span>
+          <div class="flow-step"><div class="flow-step-bubble idle" id="step-curriculum">📚</div><div class="flow-step-label">Curriculum</div></div>
+          <span class="material-icons-round flow-arrow">chevron_right</span>
+          <div class="flow-step"><div class="flow-step-bubble idle" id="step-schedule">📅</div><div class="flow-step-label">Schedule</div></div>
+          <span class="material-icons-round flow-arrow">chevron_right</span>
+          <div class="flow-step"><div class="flow-step-bubble idle" id="step-output">✅</div><div class="flow-step-label">Output</div></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-generate" id="generateBtn" onclick="generate()">
+      <span class="material-icons-round">auto_awesome</span>
+      Generate My Learning Path
+    </button>
+  </aside>
+  <section class="output-panel">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon"><span class="material-icons-round">route</span></div>
+      <h2>Your learning path awaits</h2>
+      <p>Enter your goal, choose your level and duration, then hit Generate to get a personalized AI-powered curriculum and daily schedule.</p>
+      <div class="example-chips">
+        <div class="example-chip" onclick="setExample('Machine Learning with Python')">🤖 Machine Learning</div>
+        <div class="example-chip" onclick="setExample('Full Stack Web Development')">🌐 Web Dev</div>
+        <div class="example-chip" onclick="setExample('Data Structures and Algorithms')">🧩 DSA</div>
+        <div class="example-chip" onclick="setExample('Generative AI and Prompt Engineering')">✨ Gen AI</div>
+        <div class="example-chip" onclick="setExample('Cloud Computing with Google Cloud')">☁️ Cloud</div>
+      </div>
+    </div>
+    <div class="loading-state" id="loadingState">
+      <div class="thinking-card">
+        <div class="thinking-animation">
+          <div class="thinking-dot"></div><div class="thinking-dot"></div>
+          <div class="thinking-dot"></div><div class="thinking-dot"></div>
+        </div>
+        <div class="thinking-label" id="thinkingLabel">EduPath agents are thinking…</div>
+        <div class="thinking-step" id="thinkingStep">Initializing session</div>
+      </div>
+    </div>
+    <div class="error-banner" id="errorBanner">
+      <span class="material-icons-round">error_outline</span>
+      <div id="errorText">Something went wrong.</div>
+    </div>
+    <div class="result-area" id="resultArea">
+      <div class="result-header-card">
+        <div class="result-header-icon">🎯</div>
+        <div class="result-header-text">
+          <h2 id="resultTitle">Your Learning Path</h2>
+          <p>Generated by EduPath · Powered by Gemini 2.5 Flash</p>
+        </div>
+        <div class="result-header-badges">
+          <div class="result-badge"><span class="material-icons-round" style="font-size:14px">schedule</span><span id="badgeDurationText">3 Weeks</span></div>
+          <div class="result-badge"><span class="material-icons-round" style="font-size:14px">signal_cellular_alt</span><span id="badgeLevelText">Beginner</span></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('full',this)"><span class="material-icons-round" style="font-size:16px">article</span> Full Plan</button>
+          <button class="tab-btn" onclick="switchTab('curriculum',this)"><span class="material-icons-round" style="font-size:16px">menu_book</span> Curriculum</button>
+          <button class="tab-btn" onclick="switchTab('schedule',this)"><span class="material-icons-round" style="font-size:16px">calendar_month</span> Schedule</button>
+        </div>
+        <div class="tab-content active" id="tab-full"><div class="md-content" id="fullContent"></div></div>
+        <div class="tab-content" id="tab-curriculum"><div class="md-content" id="curriculumContent"></div></div>
+        <div class="tab-content" id="tab-schedule"><div class="md-content" id="scheduleContent"></div></div>
+      </div>
+      <div class="action-bar">
+        <button class="btn-secondary" onclick="copyResult()"><span class="material-icons-round" style="font-size:16px">content_copy</span> Copy</button>
+        <button class="btn-secondary" onclick="resetUI()"><span class="material-icons-round" style="font-size:16px">refresh</span> New Plan</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  let selectedLevel='beginner',selectedTime='2 hours',fullResponse='';
+  document.querySelectorAll('#levelChips .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#levelChips .chip').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');selectedLevel=c.dataset.value;}));
+  document.querySelectorAll('#timeChips .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#timeChips .chip').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');selectedTime=c.dataset.value;}));
+  const slider=document.getElementById('durationSlider'),durationLabel=document.getElementById('durationLabel');
+  function updateSlider(){const v=slider.value;durationLabel.textContent=v+(v==1?' Week':' Weeks');slider.style.setProperty('--val',((v-slider.min)/(slider.max-slider.min)*100)+'%');}
+  slider.addEventListener('input',updateSlider);updateSlider();
+  function setExample(t){document.getElementById('goalInput').value=t;document.getElementById('goalInput').focus();}
+  const steps=['step-root','step-curriculum','step-schedule','step-output'];
+  const stepLabels=['Root Agent is processing your goal…','Curriculum Agent is building your topics…','Schedule Agent is creating your daily plan…','Finalizing your personalized path…'];
+  function setStep(i){steps.forEach((id,j)=>{document.getElementById(id).className='flow-step-bubble '+(j<i?'done':j===i?'active':'idle');});if(i<stepLabels.length){document.getElementById('thinkingLabel').textContent=stepLabels[i];document.getElementById('thinkingStep').textContent='Step '+(i+1)+' of '+steps.length;}}
+  function resetSteps(){steps.forEach(id=>document.getElementById(id).className='flow-step-bubble idle');}
+  function parseMarkdown(text){return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^#### (.+)$/gm,'<h4>$1</h4>').replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/^---+$/gm,'<hr/>').replace(/^> (.+)$/gm,'<blockquote>$1</blockquote>').replace(/^[\*\-] (.+)$/gm,'<li>$1</li>').replace(/^\d+\. (.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m+'</ul>').replace(/\n\n/g,'</p><p>').replace(/^(?!<[hHuUpP]|<li|<hr|<blockquote)(.+)$/gm,'<p>$1</p>').replace(/<p><\/p>/g,'');}
+  function extractSection(text,keywords){const lines=text.split('\n');let capturing=false,out=[];for(let line of lines){const lower=line.toLowerCase();if((line.startsWith('#')||line.startsWith('**'))&&keywords.some(k=>lower.includes(k))){capturing=true;}if(capturing)out.push(line);}return out.length?out.join('\n'):text;}
+  async function generate(){
+    const goal=document.getElementById('goalInput').value.trim();
+    if(!goal){document.getElementById('goalInput').style.borderColor='var(--md-error)';setTimeout(()=>document.getElementById('goalInput').style.borderColor='',2000);return;}
+    document.getElementById('emptyState').style.display='none';
+    document.getElementById('resultArea').classList.remove('visible');
+    document.getElementById('errorBanner').classList.remove('visible');
+    document.getElementById('loadingState').classList.add('visible');
+    document.getElementById('generateBtn').disabled=true;
+    resetSteps();setStep(0);
+    const timers=[setTimeout(()=>setStep(1),2500),setTimeout(()=>setStep(2),6000),setTimeout(()=>setStep(3),10000)];
+    try{
+      const res=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal,level:selectedLevel,duration_weeks:parseInt(slider.value),daily_hours:selectedTime,user_id:'user_'+Date.now()})});
+      if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.detail||'Server error '+res.status);}
+      const data=await res.json();
+      timers.forEach(clearTimeout);
+      fullResponse=data.result;
+      showResult(goal,data.result);
+    }catch(err){
+      timers.forEach(clearTimeout);resetSteps();
+      document.getElementById('loadingState').classList.remove('visible');
+      document.getElementById('errorBanner').classList.add('visible');
+      document.getElementById('errorText').innerHTML='<strong>Error:</strong> '+err.message;
+      document.getElementById('emptyState').style.display='flex';
+      document.getElementById('generateBtn').disabled=false;
+    }
+  }
+  function showResult(goal,text){
+    document.getElementById('loadingState').classList.remove('visible');
+    document.getElementById('resultArea').classList.add('visible');
+    document.getElementById('generateBtn').disabled=false;
+    const short=goal.length>40?goal.slice(0,40)+'…':goal;
+    document.getElementById('resultTitle').textContent=short;
+    document.getElementById('badgeDurationText').textContent=slider.value+' Week'+(slider.value>1?'s':'');
+    document.getElementById('badgeLevelText').textContent=selectedLevel.charAt(0).toUpperCase()+selectedLevel.slice(1);
+    document.getElementById('fullContent').innerHTML=parseMarkdown(text);
+    document.getElementById('curriculumContent').innerHTML=parseMarkdown(extractSection(text,['curriculum','topics','subtopics','course outline']));
+    document.getElementById('scheduleContent').innerHTML=parseMarkdown(extractSection(text,['schedule','day','daily','study plan','timetable']));
+    steps.forEach(id=>document.getElementById(id).className='flow-step-bubble done');
+  }
+  function switchTab(name,btn){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+name).classList.add('active');btn.classList.add('active');}
+  function copyResult(){navigator.clipboard.writeText(fullResponse).then(()=>{const btn=event.currentTarget;btn.innerHTML='<span class="material-icons-round" style="font-size:16px">check</span> Copied!';setTimeout(()=>btn.innerHTML='<span class="material-icons-round" style="font-size:16px">content_copy</span> Copy',2000);});}
+  function resetUI(){document.getElementById('resultArea').classList.remove('visible');document.getElementById('errorBanner').classList.remove('visible');document.getElementById('emptyState').style.display='flex';document.getElementById('goalInput').value='';resetSteps();fullResponse='';}
+  document.getElementById('goalInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey)generate();});
+</script>
+</body>
+</html>

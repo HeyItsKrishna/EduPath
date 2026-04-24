@@ -1,0 +1,5 @@
+google-adk
+wikipedia
+fastapi
+uvicorn[standard]
+python-multipart
